@@ -4,6 +4,15 @@ let token = sessionStorage.getItem('rallyDashboardToken') || '';
 let data;
 let preview = [];
 
+const linkParams = new URLSearchParams(location.hash.slice(1));
+if (linkParams.has('api') && linkParams.has('access')) {
+  apiBase = linkParams.get('api').replace(/\/$/, '');
+  token = linkParams.get('access');
+  sessionStorage.setItem('rallyApiBase', apiBase);
+  sessionStorage.setItem('rallyDashboardToken', token);
+  history.replaceState(null, '', location.pathname + location.search);
+}
+
 $('#api-url').value = apiBase;
 $('#api-token').value = token;
 

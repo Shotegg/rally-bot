@@ -18,8 +18,7 @@ function buildEnemyMatrixPayload({ enemies, start, mode }) {
     return row;
   });
 
-  const shownCount = Math.min(start + pageEnemies.length, enemies.length);
-  return { rows, shownCount };
+  return { rows };
 }
 
 async function sendModeMatrixFollowUps(interaction, mode) {
@@ -35,7 +34,7 @@ async function sendModeMatrixFollowUps(interaction, mode) {
   });
 
   for (let start = 0; start < enemies.length; start += 5) {
-    const { rows, shownCount } = buildEnemyMatrixPayload({ enemies, start, mode });
+    const { rows } = buildEnemyMatrixPayload({ enemies, start, mode });
     const components = rows.map((row) => new ActionRowBuilder().addComponents(
       ...row.map((btn) => (
         new ButtonBuilder()
@@ -46,16 +45,13 @@ async function sendModeMatrixFollowUps(interaction, mode) {
     ));
 
     await interaction.followUp({
-      embeds: [resultEmbed({
+      ...(start === 0 ? { embeds: [resultEmbed({
         title: 'Enemies matrix (row = enemy, column = target)',
         lines: [
-          ...(start === 0 ? [
-            'When an enemy starts a rally, find the row with their name and press the button for the target.',
-            `Buttons are ordered from left to right: **${TARGETS.join(' → ')}**.`
-          ] : []),
-          `shown: **${shownCount}/${enemies.length}**`
+          'When an enemy starts a rally, find the row with their name and press the button for the target.',
+          `Buttons are ordered from left to right: **${TARGETS.join(' → ')}**.`
         ]
-      })],
+      })] } : {}),
       components,
       ephemeral: true
     });

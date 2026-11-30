@@ -1,4 +1,6 @@
 import { SlashCommandBuilder } from 'discord.js';
+import { config } from '../../config.js';
+import { createDashboardAccess } from '../../dashboardAccess.js';
 
 import { registerInfo, handleInfo } from './info.js';
 import { registerList, handleList } from './list.js';
@@ -12,12 +14,15 @@ const data = new SlashCommandBuilder()
   .setName('rally')
   .setDescription('Rally tools');
 
+const dashboardUsers = new Set(['1382358400528158810', '612726128137863169']);
+
 registerInfo(data);
 registerList(data);
 registerCalculate(data);
 registerExport(data);
 registerEnemies(data);
 registerHelp(data);
+data.addSubcommand(sc => sc.setName('site').setDescription('Open the rally dashboard'));
 
 const handlers = new Map([
   ['info', handleInfo],
@@ -25,7 +30,18 @@ const handlers = new Map([
   ['calculate', handleCalculate],
   ['export', handleExport],
   ['enemies', handleEnemies],
-  ['help', handleHelp]
+  ['help', handleHelp],
+  ['site', async interaction => {
+    if (!dashboardUsers.has(interaction.user.id)) {
+      return interaction.reply({ content: 'You are not authorized to open the dashboard.', ephemeral: true });
+    }
+    if (!config.dashboardToken || !config.dashboardApiUrl) {
+      return interaction.reply({ content: 'Dashboard link is not configured. Set DASHBOARD_TOKEN and DASHBOARD_API_URL (or RENDER_EXTERNAL_URL).', ephemeral: true });
+    }
+    const url = new URL(config.dashboardUrl);
+    url.hash = new URLSearchParams({ api: config.dashboardApiUrl, access: createDashboardAccess(interaction.guildId) }).toString();
+    return interaction.reply({ content: `Open the dashboard: ${url.href}\nThis private link expires in 12 hours.`, ephemeral: true });
+  }]
 ]);
 
 export const rallyCommand = {

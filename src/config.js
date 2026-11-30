@@ -15,6 +15,8 @@ export const config = {
   dashboardGuildId,
   ownKingdomId: process.env.OWN_KINGDOM_ID || '342',
   dashboardOrigin: process.env.DASHBOARD_ORIGIN || 'https://shotegg.github.io',
+  dashboardUrl: process.env.DASHBOARD_URL || 'https://shotegg.github.io/rally-bot/',
+  dashboardApiUrl: process.env.DASHBOARD_API_URL || process.env.RENDER_EXTERNAL_URL || '',
   mightPulseApiKey: process.env.MIGHTPULSE_API_KEY || ''
 };
 

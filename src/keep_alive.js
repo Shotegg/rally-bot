@@ -4,6 +4,7 @@ import { config } from './config.js';
 import { creatorTravelTime } from './domain/creatorTiming.js';
 import { TARGETS, TARGET_COORDINATES, normalizeTargetName } from './domain/targets.js';
 import { rallyRepo } from './storage/rallyRepo.js';
+import { verifyDashboardAccess } from './dashboardAccess.js';
 
 const JSON_LIMIT = 64 * 1024;
 
@@ -24,9 +25,10 @@ function getAllowedOrigin(req) {
   return allowed.includes(origin) ? origin : '';
 }
 
-function isAuthorized(req) {
+function getAuthorization(req) {
   const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
-  return Boolean(config.dashboardToken) && token === config.dashboardToken;
+  if (config.dashboardToken && token === config.dashboardToken) return { guildId: null };
+  return verifyDashboardAccess(token);
 }
 
 function readJson(req) {
@@ -183,9 +185,12 @@ async function mysticTrialCandidates(kingdomId) {
 
 async function handleApi(req, res, url, origin) {
   if (!config.dashboardToken) return send(res, 503, { error: 'Dashboard is disabled. Set DASHBOARD_TOKEN on Render.' }, origin);
-  if (!isAuthorized(req)) return send(res, 401, { error: 'Unauthorized.' }, origin);
+  const authorization = getAuthorization(req);
+  if (!authorization) return send(res, 401, { error: 'Unauthorized or access link expired.' }, origin);
 
-  const guildId = selectGuildId(url.searchParams.get('guildId'));
+  const requestedGuildId = url.searchParams.get('guildId');
+  const guildId = selectGuildId(authorization.guildId || requestedGuildId);
+  if (authorization.guildId && requestedGuildId && requestedGuildId !== authorization.guildId) return send(res, 403, { error: 'Access is limited to the linked guild.' }, origin);
   if (!guildId) return send(res, 400, { error: 'Unknown guild.' }, origin);
 
   if (req.method === 'GET' && url.pathname === '/api/dashboard') {
