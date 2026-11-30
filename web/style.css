@@ -1,4 +1,9 @@
 :root { color-scheme: dark; font-family: Inter, system-ui, sans-serif; background:#10141f; color:#edf2ff; }
+.quick-leaders { display:flex; flex-wrap:wrap; gap:6px; margin-top:18px; }
+.leader-bubble { border-radius:999px; padding:5px 10px; font-size:.78rem; line-height:1.2; overflow-wrap:anywhere; }
+.leader-ally { background:#173e75; border-color:#397bd0; color:#e3efff; }
+.leader-enemy { background:#702b35; border-color:#c45460; color:#ffe9eb; }
+.leader-bubble:hover, .leader-bubble:focus-visible { filter:brightness(1.25); }
 .list .row { grid-template-columns: 1.3fr .8fr 1fr 1fr 2fr auto auto auto auto; }
 .refresh-button { padding: 8px; font-size: 1.1rem; line-height: 1; }
 .refresh-button:disabled { opacity: .5; cursor: wait; }

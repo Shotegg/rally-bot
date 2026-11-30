@@ -43,6 +43,17 @@ function render() {
   $('#own-kingdom-import').textContent = data.ownKingdomId;
   $('#mystic-kingdom').value ||= data.ownKingdomId;
   $('#default-target').innerHTML = '<option value="">None</option>' + data.targets.map(t => `<option>${escapeHtml(t.target)}</option>`).join('');
+  const quickLeaders = $('#quick-leaders');
+  quickLeaders.replaceChildren();
+  for (const creator of [...data.allies, ...data.enemies]) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = `leader-bubble ${creator.side === 'ally' ? 'leader-ally' : 'leader-enemy'}`;
+    button.textContent = creator.name;
+    button.setAttribute('aria-label', `Edit ${creator.side} ${creator.name}`);
+    button.addEventListener('click', () => editCreator(creator));
+    quickLeaders.append(button);
+  }
   $('#lists').innerHTML = [['Allies', data.allies], ['Enemies', data.enemies]].map(([title, creators]) => `<section class="panel list"><h2>${title} <span class="muted">(${creators.length})</span></h2>${creators.length ? creators.map(creatorRow).join('') : '<p class="muted">No players yet.</p>'}</section>`).join('');
   $('#lists').querySelectorAll('[data-edit]').forEach(button => {
     const creator = readPayload(button.dataset.edit);
