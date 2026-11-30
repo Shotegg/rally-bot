@@ -49,10 +49,10 @@ async function sendModeMatrixFollowUps(interaction, mode) {
       embeds: [resultEmbed({
         title: 'Enemies matrix (row = enemy, column = target)',
         lines: [
-          '```',
-          '            Turret 1  Turret 2  Turret 3  Turret 4  Castle',
-          'enemy',
-          '```',
+          ...(start === 0 ? [
+            'When an enemy starts a rally, find the row with their name and press the button for the target.',
+            `Buttons are ordered from left to right: **${TARGETS.join(' → ')}**.`
+          ] : []),
           `shown: **${shownCount}/${enemies.length}**`
         ]
       })],
