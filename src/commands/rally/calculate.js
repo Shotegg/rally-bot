@@ -66,7 +66,7 @@ export async function handleCalculateTargetButton(interaction) {
     return;
   }
 
-  const toLine = (result) => `${result.name} -> ${formatUtcTime(result.time)} -> ${result.target}`;
+  const toLine = (result) => `${result.target} -> ${formatUtcTime(result.time)} -> ${result.name}`;
   for (const result of results) {
     await interaction.channel.send({
       content: toLine(result),

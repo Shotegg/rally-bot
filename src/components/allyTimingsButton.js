@@ -129,7 +129,7 @@ export async function handleAllyTimingsButton(interaction) {
     return;
   }
 
-  const toLine = (r) => `${r.name} -> ${formatUtcTime(r.time)} -> ${r.target}`;
+  const toLine = (r) => `${r.target} -> ${formatUtcTime(r.time)} -> ${r.name}`;
 
   for (const result of results) {
     await interaction.channel.send({ content: toLine(result), allowedMentions: { parse: ['users'] } });
