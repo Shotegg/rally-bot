@@ -110,6 +110,12 @@ export const rallyRepo = {
     return mapCreatorRow(row);
   },
 
+  async setCoordinates({ guildId, creatorId, coordX, coordY }) {
+    await run('UPDATE creators SET coord_x=?, coord_y=? WHERE guild_id=? AND id=?',
+      [coordX, coordY, guildId, creatorId]);
+    return this.getCreatorById({ guildId, creatorId });
+  },
+
   async setTiming({ guildId, creatorId, target, travelSec }) {
     await run(
       `

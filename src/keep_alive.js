@@ -246,6 +246,27 @@ async function handleApi(req, res, url, origin) {
     return send(res, 200, await mysticTrialCandidates(kingdomId), origin);
   }
 
+  if (req.method === 'POST' && url.pathname === '/api/mightpulse/refresh-creator') {
+    const body = await readJson(req);
+    const creatorId = Number(body.creatorId);
+    const creator = Number.isSafeInteger(creatorId) && creatorId > 0
+      ? await rallyRepo.getCreatorById({ guildId, creatorId }) : null;
+    if (!creator) return send(res, 404, { error: 'Creator not found.' }, origin);
+    if (!/^\d+$/.test(creator.player_id)) return send(res, 400, { error: 'A numeric player ID is required to refresh coordinates.' }, origin);
+
+    const details = await mightPulse(`/players?ids=${encodeURIComponent(creator.player_id)}&include=base`);
+    const entry = (details.players || []).find(player => String(player.governor_id || player.fid || '') === creator.player_id);
+    const player = entry?.player || entry;
+    const coordX = finiteOrNull(player?.x);
+    const coordY = finiteOrNull(player?.y);
+    if (coordX == null || coordY == null) return send(res, 502, { error: 'MightPulse did not return coordinates for this player.' }, origin);
+
+    const updated = await rallyRepo.setCoordinates({ guildId, creatorId, coordX, coordY });
+    if (!updated) return send(res, 404, { error: 'Creator not found.' }, origin);
+    await refreshCreatorTimings(guildId, updated);
+    return send(res, 200, { creator: updated, fresh: player.fresh ?? details.fresh ?? null }, origin);
+  }
+
   if (req.method === 'POST' && url.pathname === '/api/mightpulse/import') {
     const body = await readJson(req);
     const side = body.side === 'enemy' ? 'enemy' : body.side === 'ally' ? 'ally' : '';

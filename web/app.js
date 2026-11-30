@@ -44,13 +44,33 @@ function render() {
   $('#mystic-kingdom').value ||= data.ownKingdomId;
   $('#default-target').innerHTML = '<option value="">None</option>' + data.targets.map(t => `<option>${escapeHtml(t.target)}</option>`).join('');
   $('#lists').innerHTML = [['Allies', data.allies], ['Enemies', data.enemies]].map(([title, creators]) => `<section class="panel list"><h2>${title} <span class="muted">(${creators.length})</span></h2>${creators.length ? creators.map(creatorRow).join('') : '<p class="muted">No players yet.</p>'}</section>`).join('');
-  $('#lists').querySelectorAll('[data-edit]').forEach(button => button.addEventListener('click', () => editCreator(readPayload(button.dataset.edit))));
+  $('#lists').querySelectorAll('[data-edit]').forEach(button => {
+    const creator = readPayload(button.dataset.edit);
+    button.addEventListener('click', () => editCreator(creator));
+    const refresh = document.createElement('button');
+    refresh.className = 'secondary refresh-button';
+    refresh.dataset.refresh = creator.id;
+    refresh.textContent = '↻';
+    refresh.title = 'Refresh coordinates from MightPulse';
+    refresh.setAttribute('aria-label', `Refresh coordinates for ${creator.name}`);
+    button.after(refresh);
+  });
+  $('#lists').querySelectorAll('[data-refresh]').forEach(button => button.addEventListener('click', () => refreshCreator(button)));
   $('#lists').querySelectorAll('[data-delete]').forEach(button => button.addEventListener('click', () => deleteCreator(readPayload(button.dataset.delete))));
   $('#lists').querySelectorAll('[data-counter]').forEach(input => input.addEventListener('change', () => saveCounter({ side: 'ally', ...readPayload(input.dataset.counter), enabled: input.checked })));
   $('#lists').querySelectorAll('[data-enemy]').forEach(input => input.addEventListener('change', () => saveEnemyAllies(readPayload(input.dataset.enemy))));
   ['creator-panel', 'import-panel', 'lists'].forEach(id => $(`#${id}`).hidden = false);
 }
 async function load() { data = await request('/api/dashboard'); render(); setStatus('Connected.'); }
+async function refreshCreator(button) {
+  button.disabled = true;
+  try {
+    const result = await request('/api/mightpulse/refresh-creator', { method: 'POST', body: JSON.stringify({ creatorId: Number(button.dataset.refresh) }) });
+    await load();
+    setStatus(`Coordinates updated for ${result.creator.name}.${result.fresh === false ? ' MightPulse reports cached coordinates.' : ''}`);
+  } catch (error) { setStatus(error.message, true); }
+  finally { button.disabled = false; }
+}
 function editCreator(creator) {
   const form = $('#creator-form');
   const values = { side: creator.side, name: creator.name, displayName: creator.display_name, playerId: creator.player_id, discordUserId: creator.discord_user_id, coordinates: creator.coord_x == null ? '' : `${creator.coord_x},${creator.coord_y}`, petBonusPercent: creator.pet_bonus_percent, bufferSec: creator.buffer_sec, defaultTarget: creator.default_target };
