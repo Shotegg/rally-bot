@@ -47,7 +47,7 @@ export async function handleCalculateTargetButton(interaction) {
     return;
   }
 
-  await interaction.deferReply();
+  await interaction.deferReply({ ephemeral: true });
   const guildId = interaction.guildId;
   const now = new Date();
   const creators = await rallyRepo.listCreatorsWithDefaultTarget({ guildId, side: 'ally', target });
@@ -67,15 +67,11 @@ export async function handleCalculateTargetButton(interaction) {
   }
 
   const toLine = (result) => `${result.name} -> ${formatUtcTime(result.time)} -> ${result.target}`;
-  await interaction.editReply({
-    content: toLine(results[0]),
-    allowedMentions: { parse: ['users'] }
-  });
-
-  for (let i = 1; i < results.length; i += 1) {
-    await interaction.followUp({
-      content: toLine(results[i]),
+  for (const result of results) {
+    await interaction.channel.send({
+      content: toLine(result),
       allowedMentions: { parse: ['users'] }
     });
   }
+  await interaction.deleteReply();
 }

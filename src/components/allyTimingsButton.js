@@ -73,7 +73,7 @@ export async function handleEnemyModeButton(interaction) {
 }
 
 export async function handleAllyTimingsButton(interaction) {
-  await interaction.deferReply();
+  await interaction.deferReply({ ephemeral: true });
   const guildId = interaction.guildId;
   const parts = interaction.customId.split(':');
   const hasMode = parts.length >= 4 && (parts[1] === 'target' || parts[1] === 'enemy');
@@ -131,8 +131,8 @@ export async function handleAllyTimingsButton(interaction) {
 
   const toLine = (r) => `${r.name} -> ${formatUtcTime(r.time)} -> ${r.target}`;
 
-  await interaction.editReply({ content: toLine(results[0]), allowedMentions: { parse: ['users'] } });
-  for (let i = 1; i < results.length; i += 1) {
-    await interaction.followUp({ content: toLine(results[i]), allowedMentions: { parse: ['users'] } });
+  for (const result of results) {
+    await interaction.channel.send({ content: toLine(result), allowedMentions: { parse: ['users'] } });
   }
+  await interaction.deleteReply();
 }
